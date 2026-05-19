@@ -1,0 +1,67 @@
+<div class="login-page">
+
+  <div class="login-card">
+
+    <div class="logo">
+      🗳️
+    </div>
+
+    <h1>Sistema de Elecciones</h1>
+    <p>Inicia sesión para continuar</p>
+
+    <div class="tabs">
+      <button
+        [class.active]="tipoUsuario === 'admin'"
+        (click)="tipoUsuario = 'admin'"
+      >
+        Administrador
+      </button>
+
+      <button
+        [class.active]="tipoUsuario === 'votante'"
+        (click)="tipoUsuario = 'votante'"
+      >
+        Votante
+      </button>
+    </div>
+
+    <div *ngIf="tipoUsuario === 'admin'" class="form">
+
+      <label>Usuario</label>
+      <input
+        type="text"
+        placeholder="admin"
+        [(ngModel)]="usuario"
+      >
+
+      <label>Contraseña</label>
+      <input
+        type="password"
+        placeholder="123456"
+        [(ngModel)]="password"
+      >
+
+    </div>
+
+    <div *ngIf="tipoUsuario === 'votante'" class="form">
+
+      <label>DNI</label>
+      <input
+        type="text"
+        placeholder="Ingrese su DNI"
+        [(ngModel)]="dni"
+      >
+
+    </div>
+
+    <button class="btn-login" (click)="ingresar()">
+      Ingresar
+    </button>
+
+    <div class="mensaje" *ngIf="mensaje">
+      {{ mensaje }}
+    </div>
+
+  </div>
+
+</div>

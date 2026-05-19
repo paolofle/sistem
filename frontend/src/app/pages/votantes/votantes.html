@@ -1,0 +1,205 @@
+<div class="votantes-page">
+
+  <div class="page-header">
+    <h1>Gestión de Votantes</h1>
+    <p>Cargar votantes desde Excel y administrar registros del sistema.</p>
+  </div>
+
+  <div class="stats-grid">
+
+    <div class="stat-card blue">
+
+      <div class="stat-icon">👥</div>
+
+      <div>
+        <span>Total votantes</span>
+        <h2>{{ votantes.length }}</h2>
+        <small>Votantes registrados en el sistema</small>
+      </div>
+
+    </div>
+
+    <div class="stat-card green">
+
+      <div class="stat-icon">🛡️</div>
+
+      <div>
+        <span>Ya votaron</span>
+        <h2>{{ contarVotaron() }}</h2>
+        <small>Votantes que ya emitieron su voto</small>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="upload-panel">
+
+    <label class="upload-box">
+
+      <input
+        type="file"
+        accept=".xlsx,.xls"
+        (change)="cargarExcel($event)"
+        hidden
+      >
+
+      <div class="upload-icon">☁️</div>
+
+      <div>
+        <strong>Seleccionar archivo</strong>
+
+        <p>
+          Arrastra y suelta tu archivo Excel
+          o haz clic para buscar
+        </p>
+      </div>
+
+    </label>
+
+    <button
+      class="delete-all"
+      (click)="eliminarTodos()"
+    >
+      🗑 Eliminar todos
+    </button>
+
+    <span class="warning">
+      Esta acción no se puede deshacer
+    </span>
+
+  </div>
+
+  <div class="table-card">
+
+    <div class="table-title">
+      <h2>Votantes Registrados</h2>
+    </div>
+
+    <div class="filters">
+
+      <input
+        type="text"
+        placeholder="🔍 Buscar votante por nombre o DNI..."
+        [(ngModel)]="busqueda"
+      >
+
+      <select>
+        <option>Filtrar por estado</option>
+      </select>
+
+    </div>
+
+    <table>
+
+      <thead>
+
+        <tr>
+          <th>Nombre</th>
+          <th>DNI</th>
+          <th>Votó</th>
+          <th>Acciones</th>
+          <th></th>
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let v of votantesFiltrados()">
+
+          <td>
+
+            <div class="user-cell">
+
+              <div class="avatar">
+                {{ obtenerIniciales(v.nombre) }}
+              </div>
+
+              <span>{{ v.nombre }}</span>
+
+            </div>
+
+          </td>
+
+          <td>{{ v.dni }}</td>
+
+          <td>
+
+            <span
+              [class]="v.yaVoto ? 'voto-si' : 'voto-no'"
+            >
+              {{ v.yaVoto ? 'Sí' : 'No' }}
+            </span>
+
+          </td>
+
+          <td>
+
+            <div class="actions">
+
+              <button
+                class="btn-view"
+                (click)="ver(v)"
+              >
+                👁 Ver
+              </button>
+
+              <button
+                class="btn-delete"
+                (click)="eliminar(v.id)"
+              >
+                🗑 Eliminar
+              </button>
+
+            </div>
+
+          </td>
+
+          <td class="more">⋮</td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+    <div class="table-footer">
+
+      <span>
+        Mostrando 1 a
+        {{ votantesFiltrados().length }}
+        de
+        {{ votantes.length }}
+        votantes
+      </span>
+
+      <div class="pagination">
+
+        <button disabled>
+          Anterior
+        </button>
+
+        <button class="active">
+          1
+        </button>
+
+        <button>
+          2
+        </button>
+
+        <button>
+          3
+        </button>
+
+        <button>
+          Siguiente
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

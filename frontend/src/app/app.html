@@ -1,0 +1,28 @@
+<div class="dashboard" *ngIf="mostrarMenu">
+  <aside class="sidebar">
+    <div class="logo">🌙 Sistema elecciones</div>
+
+    <a routerLink="/elecciones" routerLinkActive="active">🗳️ Elecciones</a>
+    <a routerLink="/candidatos" routerLinkActive="active">👥 Candidatos</a>
+    <a routerLink="/encuestas" routerLinkActive="active">📋 Encuestas</a>
+    <a routerLink="/votantes" routerLinkActive="active">🧑 Votantes</a>
+    <a routerLink="/votaciones" routerLinkActive="active">🗳️Votaciones</a>
+    <a routerLink="/resultados" routerLinkActive="active">🌐 Resultados</a>
+    <a routerLink="/votaciones" routerLinkActive="active">📄 Reportes</a>
+    <a routerLink="/votar" routerLinkActive="active">✅ Votar</a>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <span>Administrador</span>
+    </header>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
+
+<div *ngIf="!mostrarMenu">
+  <router-outlet></router-outlet>
+</div>

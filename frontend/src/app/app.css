@@ -1,0 +1,57 @@
+.dashboard {
+  display: flex;
+  min-height: 100vh;
+  background: #f4f6fb;
+}
+
+.sidebar {
+  width: 240px;
+  background: #151829;
+  color: white;
+  padding: 15px;
+}
+
+.logo {
+  font-weight: bold;
+  margin-bottom: 25px;
+  font-size: 15px;
+}
+
+.sidebar a {
+  display: block;
+  color: #d9dced;
+  text-decoration: none;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+  background: #2f55ff;
+  color: white;
+}
+
+.main {
+  flex: 1;
+}
+
+.topbar {
+  height: 55px;
+  background: linear-gradient(90deg, #2f55ff, #6d3cff);
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 20px;
+}
+
+.topbar h3 {
+  flex: 1;
+  font-size: 16px;
+}
+
+.content {
+  padding: 25px;
+}

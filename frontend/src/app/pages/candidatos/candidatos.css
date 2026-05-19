@@ -1,0 +1,339 @@
+.candidatos-page {
+  padding: 8px;
+  color: #0f172a;
+}
+
+.page-header h1 {
+  font-size: 30px;
+  margin-bottom: 4px;
+}
+
+.page-header p {
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 10px;
+  padding: 22px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
+}
+
+.stat-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 24px;
+}
+
+.blue .stat-icon {
+  background: #2563eb;
+}
+
+.green .stat-icon {
+  background: #16a34a;
+}
+
+.red .stat-icon {
+  background: #dc2626;
+}
+
+.stat-card span {
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.stat-card h2 {
+  font-size: 36px;
+  margin: 2px 0;
+}
+
+.blue h2 {
+  color: #2563eb;
+}
+
+.green h2 {
+  color: #16a34a;
+}
+
+.red h2 {
+  color: #dc2626;
+}
+
+.stat-card small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.form-card {
+  background: white;
+  padding: 18px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: 1.3fr 1.3fr 1.3fr 1fr auto auto;
+  gap: 14px;
+  align-items: end;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.field input,
+.field select,
+.filters input,
+.filters select {
+  height: 40px;
+  border: 1px solid #dbe3ef;
+  border-radius: 7px;
+  padding: 0 12px;
+  outline: none;
+  background: white;
+}
+
+.field input:focus,
+.field select:focus,
+.filters input:focus,
+.filters select:focus {
+  border-color: #2563eb;
+}
+
+.btn-primary,
+.btn-cancel,
+.btn-view,
+.btn-edit,
+.btn-delete {
+  border: none;
+  color: white;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.btn-primary {
+  height: 40px;
+  background: #2563eb;
+  padding: 0 18px;
+}
+
+.btn-cancel {
+  height: 40px;
+  background: #64748b;
+  padding: 0 18px;
+}
+
+.table-card {
+  background: white;
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .08);
+}
+
+.table-card h2 {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.filters {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.filters input {
+  width: 340px;
+}
+
+.filters select {
+  width: 210px;
+  color: #64748b;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  background: #071225;
+  color: white;
+  padding: 13px 16px;
+  text-align: left;
+  font-size: 13px;
+}
+
+td {
+  padding: 13px 16px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 13px;
+}
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  background: #ede9fe;
+  color: #7c3aed;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.party-icon {
+  background: #fee2e2;
+  color: #dc2626;
+  padding: 4px 6px;
+  border-radius: 5px;
+  margin-right: 6px;
+}
+
+.status {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.status.activo {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.status.inactivo {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-view,
+.btn-edit,
+.btn-delete {
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+.btn-view {
+  background: #2563eb;
+}
+
+.btn-edit {
+  background: #f59e0b;
+}
+
+.btn-delete {
+  background: #dc2626;
+}
+
+.more {
+  text-align: center;
+  font-size: 20px;
+  color: #64748b;
+}
+
+.table-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 14px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.pagination {
+  display: flex;
+  gap: 6px;
+}
+
+.pagination button {
+  border: 1px solid #dbe3ef;
+  background: white;
+  padding: 8px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.pagination button.active {
+  background: #2563eb;
+  color: white;
+}
+
+.pagination button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.empty-state {
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #94a3b8;
+}
+
+.empty-state div {
+  font-size: 44px;
+  opacity: .45;
+}
+
+.empty-state h3 {
+  color: #64748b;
+  font-size: 16px;
+}
+
+.empty-state p {
+  font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+  .stats-grid,
+  .form-card {
+    grid-template-columns: 1fr;
+  }
+
+  .filters {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .filters input,
+  .filters select {
+    width: 100%;
+  }
+}

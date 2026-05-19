@@ -1,0 +1,144 @@
+<div class="elecciones-page">
+
+  <div class="page-header">
+    <h1>Gestión de Elecciones</h1>
+    <p>Crear, editar, ver y eliminar elecciones.</p>
+  </div>
+
+  <div class="stats-grid">
+
+    <div class="stat-card blue">
+      <div class="stat-icon">🗳️</div>
+      <div>
+        <span>Total elecciones</span>
+        <h2>{{ elecciones.length }}</h2>
+        <small>Elecciones registradas</small>
+      </div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-icon">✅</div>
+      <div>
+        <span>Activas</span>
+        <h2>{{ contarEstado('Activa') }}</h2>
+        <small>Elecciones activas</small>
+      </div>
+    </div>
+
+    <div class="stat-card orange">
+      <div class="stat-icon">🕒</div>
+      <div>
+        <span>Pendientes</span>
+        <h2>{{ contarEstado('Pendiente') }}</h2>
+        <small>Elecciones pendientes</small>
+      </div>
+    </div>
+
+    <div class="stat-card purple">
+      <div class="stat-icon">🚩</div>
+      <div>
+        <span>Finalizadas</span>
+        <h2>{{ contarEstado('Finalizada') }}</h2>
+        <small>Elecciones finalizadas</small>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="form-card">
+
+    <div class="field">
+      <label>Nombre de la elección</label>
+      <input type="text" placeholder="Nombre de la elección" [(ngModel)]="formulario.nombre">
+    </div>
+
+    <div class="field">
+      <label>Fecha inicio</label>
+      <input type="date" [(ngModel)]="formulario.fechaInicio">
+    </div>
+
+    <div class="field">
+      <label>Fecha fin</label>
+      <input type="date" [(ngModel)]="formulario.fechaFin">
+    </div>
+
+    <div class="field">
+      <label>Estado</label>
+      <select [(ngModel)]="formulario.estado">
+        <option>Activa</option>
+        <option>Pendiente</option>
+        <option>Finalizada</option>
+      </select>
+    </div>
+
+    <button class="btn-primary" (click)="guardar()">
+      {{ editando ? 'Actualizar Elección' : '+ Nueva Elección' }}
+    </button>
+
+    <button class="btn-cancel" *ngIf="editando" (click)="limpiar()">
+      Cancelar
+    </button>
+
+  </div>
+
+  <div class="table-card">
+
+    <div class="table-top">
+      <h2>Elecciones Registradas</h2>
+
+      <input
+        type="text"
+        placeholder="🔍 Buscar elección..."
+        [(ngModel)]="busqueda"
+      >
+    </div>
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Inicio</th>
+          <th>Fin</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let e of eleccionesFiltradas()">
+          <td>{{ e.nombre }}</td>
+          <td>{{ e.fechaInicio }}</td>
+          <td>{{ e.fechaFin }}</td>
+          <td>
+            <span class="badge" [ngClass]="e.estado.toLowerCase()">
+              {{ e.estado }}
+            </span>
+          </td>
+          <td>
+            <div class="actions">
+              <button class="btn-view" (click)="ver(e)">👁 Ver</button>
+              <button class="btn-edit" (click)="editar(e)">✏️ Editar</button>
+              <button class="btn-delete" (click)="eliminar(e.id)">🗑 Eliminar</button>
+            </div>
+          </td>
+        </tr>
+
+        <tr *ngIf="eleccionesFiltradas().length === 0">
+          <td colspan="5">
+            <div class="empty-state">
+              <div class="empty-icon">🗓️</div>
+              <h3>No hay elecciones registradas</h3>
+              <p>Crea una nueva elección para comenzar.</p>
+            </div>
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>

@@ -1,0 +1,153 @@
+<div class="candidatos-page">
+
+  <div class="page-header">
+    <h1>Gestión de Candidatos</h1>
+    <p>Crear, editar, ver y eliminar candidatos.</p>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card blue">
+      <div class="stat-icon">👥</div>
+      <div>
+        <span>Total candidatos</span>
+        <h2>{{ candidatos.length }}</h2>
+        <small>Candidatos registrados</small>
+      </div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-icon">👤</div>
+      <div>
+        <span>Activos</span>
+        <h2>{{ contarEstado('Activo') }}</h2>
+        <small>Candidatos activos</small>
+      </div>
+    </div>
+
+    <div class="stat-card red">
+      <div class="stat-icon">👤</div>
+      <div>
+        <span>Inactivos</span>
+        <h2>{{ contarEstado('Inactivo') }}</h2>
+        <small>Candidatos inactivos</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="field">
+      <label>Nombre del candidato</label>
+      <input type="text" placeholder="Buscar por nombre..." [(ngModel)]="formulario.nombre">
+    </div>
+
+    <div class="field">
+      <label>Partido político</label>
+      <input type="text" placeholder="Seleccionar partido..." [(ngModel)]="formulario.partido">
+    </div>
+
+    <div class="field">
+      <label>Elección</label>
+      <input type="text" placeholder="Seleccionar elección..." [(ngModel)]="formulario.eleccion">
+    </div>
+
+    <div class="field">
+      <label>Estado</label>
+      <select [(ngModel)]="formulario.estado">
+        <option>Activo</option>
+        <option>Inactivo</option>
+      </select>
+    </div>
+
+    <button class="btn-primary" (click)="guardar()">
+      {{ editando ? 'Actualizar' : '+ Nuevo Candidato' }}
+    </button>
+
+    <button class="btn-cancel" *ngIf="editando" (click)="limpiar()">
+      Cancelar
+    </button>
+  </div>
+
+  <div class="table-card">
+    <h2>Candidatos Registrados</h2>
+
+    <div class="filters">
+      <input type="text" placeholder="🔍 Buscar candidato..." [(ngModel)]="busqueda">
+
+      <select [(ngModel)]="filtroEstado">
+        <option value="">Filtrar por estado</option>
+        <option>Activo</option>
+        <option>Inactivo</option>
+      </select>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Partido</th>
+          <th>Elección</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+          <th></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let c of candidatosFiltrados()">
+          <td>
+            <div class="user-cell">
+              <div class="avatar">{{ obtenerIniciales(c.nombre) }}</div>
+              <span>{{ c.nombre }}</span>
+            </div>
+          </td>
+
+          <td>
+            <span class="party-icon">🚩</span>
+            {{ c.partido }}
+          </td>
+
+          <td>{{ c.eleccion }}</td>
+
+          <td>
+            <span class="status" [ngClass]="c.estado.toLowerCase()">
+              ● {{ c.estado }}
+            </span>
+          </td>
+
+          <td>
+            <div class="actions">
+              <button class="btn-view" (click)="ver(c)">👁 Ver</button>
+              <button class="btn-edit" (click)="editar(c)">✏️ Editar</button>
+              <button class="btn-delete" (click)="eliminar(c.id)">🗑 Eliminar</button>
+            </div>
+          </td>
+
+          <td class="more">⋮</td>
+        </tr>
+
+        <tr *ngIf="candidatosFiltrados().length === 0">
+          <td colspan="6">
+            <div class="empty-state">
+              <div>👥</div>
+              <h3>No hay candidatos registrados</h3>
+              <p>Crea un nuevo candidato para comenzar.</p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="table-footer">
+      <span>
+        Mostrando {{ candidatosFiltrados().length }} de {{ candidatos.length }} candidato(s)
+      </span>
+
+      <div class="pagination">
+        <button disabled>Anterior</button>
+        <button class="active">1</button>
+        <button disabled>Siguiente</button>
+      </div>
+    </div>
+  </div>
+
+</div>

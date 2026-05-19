@@ -1,0 +1,60 @@
+<div class="votar-page">
+
+  <div class="topbar">
+
+    <h1>🗳 Emitir Voto</h1>
+
+    <button class="logout-btn" (click)="cerrarSesion()">
+      🚪 Cerrar sesión
+    </button>
+
+  </div>
+
+  <p>Ingrese su DNI para validar si puede votar.</p>
+
+  <div class="card-validacion">
+
+    <input
+      type="text"
+      placeholder="Ingrese DNI"
+      [(ngModel)]="dni"
+    >
+
+    <button (click)="buscarVotante()">
+      Validar DNI
+    </button>
+
+  </div>
+
+  <div class="mensaje" *ngIf="mensaje">
+    {{ mensaje }}
+  </div>
+
+  <div class="votante-info" *ngIf="votante">
+    <h2>Bienvenido, {{ votante.nombre }}</h2>
+    <p>Seleccione un candidato para emitir su voto.</p>
+  </div>
+
+  <div class="candidatos-grid" *ngIf="votante">
+
+    <div class="candidato-card" *ngFor="let c of candidatos">
+
+      <div class="avatar">
+        {{ c.nombre.charAt(0).toUpperCase() }}
+      </div>
+
+      <h3>{{ c.nombre }}</h3>
+
+      <p>{{ c.partido }}</p>
+
+      <small>{{ c.eleccion }}</small>
+
+      <button (click)="votar(c)">
+        🗳 Votar
+      </button>
+
+    </div>
+
+  </div>
+
+</div>

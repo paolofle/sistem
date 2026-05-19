@@ -1,0 +1,161 @@
+<div class="votaciones-page">
+
+  <div class="page-header">
+    <h1>Gestión de Votaciones</h1>
+    <p>Crear, editar y administrar votaciones.</p>
+  </div>
+
+  <div class="stats-grid">
+
+    <div class="stat-card blue">
+      <div class="stat-icon">📊</div>
+      <div>
+        <span>Total votaciones</span>
+        <h2>{{ votaciones.length }}</h2>
+        <small>Votaciones registradas</small>
+      </div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-icon">✅</div>
+      <div>
+        <span>Votos registrados</span>
+        <h2>{{ totalVotos() }}</h2>
+        <small>Votos en total</small>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="form-card">
+
+    <div class="field">
+      <label>Título</label>
+      <input
+        type="text"
+        placeholder="Nombre de la votación"
+        [(ngModel)]="formulario.titulo"
+      >
+    </div>
+
+    <div class="field">
+      <label>Fecha inicio</label>
+      <input
+        type="date"
+        [(ngModel)]="formulario.fechaInicio"
+      >
+    </div>
+
+    <div class="field">
+      <label>Fecha fin</label>
+      <input
+        type="date"
+        [(ngModel)]="formulario.fechaFin"
+      >
+    </div>
+
+    <div class="field">
+      <label>Estado</label>
+      <select [(ngModel)]="formulario.estado">
+        <option>Activa</option>
+        <option>Pendiente</option>
+        <option>Finalizada</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Votos esperados</label>
+      <input
+        type="number"
+        placeholder="0"
+        [(ngModel)]="formulario.votos"
+      >
+    </div>
+
+    <button class="btn-primary" (click)="guardar()">
+      {{ editando ? 'Actualizar Votación' : '+ Nueva Votación' }}
+    </button>
+
+    <button class="btn-cancel" *ngIf="editando" (click)="limpiar()">
+      Cancelar
+    </button>
+
+  </div>
+
+  <div class="table-card">
+
+    <div class="table-title">
+      <h2>Votaciones Registradas</h2>
+    </div>
+
+    <div class="filters">
+      <input
+        type="text"
+        placeholder="🔍 Buscar votación..."
+        [(ngModel)]="busqueda"
+      >
+
+      <select [(ngModel)]="filtroEstado">
+        <option value="">Filtrar por estado</option>
+        <option>Activa</option>
+        <option>Pendiente</option>
+        <option>Finalizada</option>
+      </select>
+    </div>
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Inicio</th>
+          <th>Fin</th>
+          <th>Estado</th>
+          <th>Votos</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngFor="let v of votacionesFiltradas()">
+
+          <td>{{ v.titulo }}</td>
+          <td>{{ v.fechaInicio }}</td>
+          <td>{{ v.fechaFin }}</td>
+
+          <td>
+            <span class="badge" [ngClass]="v.estado.toLowerCase()">
+              {{ v.estado }}
+            </span>
+          </td>
+
+          <td>{{ v.votos }}</td>
+
+          <td>
+            <div class="actions">
+              <button class="btn-view" (click)="ver(v)">👁 Ver</button>
+              <button class="btn-edit" (click)="editar(v)">✏️ Editar</button>
+              <button class="btn-delete" (click)="eliminar(v.id)">🗑 Eliminar</button>
+            </div>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="votacionesFiltradas().length === 0">
+          <td colspan="6">
+            <div class="empty-state">
+              <div class="empty-icon">☑️</div>
+              <h3>No hay votaciones registradas</h3>
+              <p>Crea una nueva votación para comenzar.</p>
+            </div>
+          </td>
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
