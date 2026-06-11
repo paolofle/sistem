@@ -1,3 +1,4 @@
+```html
 <div class="candidatos-page">
 
   <div class="page-header">
@@ -35,19 +36,29 @@
   </div>
 
   <div class="form-card">
+
     <div class="field">
       <label>Nombre del candidato</label>
-      <input type="text" placeholder="Buscar por nombre..." [(ngModel)]="formulario.nombre">
+      <input
+        type="text"
+        placeholder="Ej. Paolo David..."
+        [(ngModel)]="formulario.nombre">
     </div>
 
     <div class="field">
       <label>Partido político</label>
-      <input type="text" placeholder="Seleccionar partido..." [(ngModel)]="formulario.partido">
+      <input
+        type="text"
+        placeholder="Ej. Partido Azul o Rojo..."
+        [(ngModel)]="formulario.partido">
     </div>
 
     <div class="field">
-      <label>Elección</label>
-      <input type="text" placeholder="Seleccionar elección..." [(ngModel)]="formulario.eleccion">
+      <label>Elección (Cargo)</label>
+      <input
+        type="text"
+        placeholder="Ej. Presidente, Tesorero..."
+        [(ngModel)]="formulario.eleccion">
     </div>
 
     <div class="field">
@@ -58,96 +69,250 @@
       </select>
     </div>
 
-    <button class="btn-primary" (click)="guardar()">
+    <button
+      class="btn-primary"
+      (click)="guardar()">
       {{ editando ? 'Actualizar' : '+ Nuevo Candidato' }}
     </button>
 
-    <button class="btn-cancel" *ngIf="editando" (click)="limpiar()">
+    <button
+      class="btn-cancel"
+      *ngIf="editando"
+      (click)="limpiar()">
       Cancelar
     </button>
+
   </div>
 
-  <div class="table-card">
-    <h2>Candidatos Registrados</h2>
+  <div class="global-filters-card">
 
     <div class="filters">
-      <input type="text" placeholder="🔍 Buscar candidato..." [(ngModel)]="busqueda">
+
+      <input
+        type="text"
+        placeholder="🔍 Filtrar listas por nombre o partido..."
+        [(ngModel)]="busqueda">
 
       <select [(ngModel)]="filtroEstado">
-        <option value="">Filtrar por estado</option>
+        <option value="">Todos los estados</option>
         <option>Activo</option>
         <option>Inactivo</option>
       </select>
+
     </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Nombre</th>
-          <th>Partido</th>
-          <th>Elección</th>
-          <th>Estado</th>
-          <th>Acciones</th>
-          <th></th>
-        </tr>
-      </thead>
+  </div>
 
-      <tbody>
-        <tr *ngFor="let c of candidatosFiltrados()">
-          <td>
-            <div class="user-cell">
-              <div class="avatar">{{ obtenerIniciales(c.nombre) }}</div>
-              <span>{{ c.nombre }}</span>
-            </div>
-          </td>
+  <ng-container *ngFor="let cargo of obtenerCargosExistentes()">
 
-          <td>
-            <span class="party-icon">🚩</span>
-            {{ c.partido }}
-          </td>
+    <div
+      class="table-card category-space"
+      *ngIf="obtenerCandidatosPorCargo(cargo).length > 0">
 
-          <td>{{ c.eleccion }}</td>
+      <div
+        class="category-header"
+        [style.background-color]="obtenerColorCabeceraCargo(cargo)">
 
-          <td>
-            <span class="status" [ngClass]="c.estado.toLowerCase()">
-              ● {{ c.estado }}
-            </span>
-          </td>
+        <h2>🗳️ Lista de {{ cargo }}</h2>
 
-          <td>
-            <div class="actions">
-              <button class="btn-view" (click)="ver(c)">👁 Ver</button>
-              <button class="btn-edit" (click)="editar(c)">✏️ Editar</button>
-              <button class="btn-delete" (click)="eliminar(c.id)">🗑 Eliminar</button>
-            </div>
-          </td>
-
-          <td class="more">⋮</td>
-        </tr>
-
-        <tr *ngIf="candidatosFiltrados().length === 0">
-          <td colspan="6">
-            <div class="empty-state">
-              <div>👥</div>
-              <h3>No hay candidatos registrados</h3>
-              <p>Crea un nuevo candidato para comenzar.</p>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="table-footer">
-      <span>
-        Mostrando {{ candidatosFiltrados().length }} de {{ candidatos.length }} candidato(s)
-      </span>
-
-      <div class="pagination">
-        <button disabled>Anterior</button>
-        <button class="active">1</button>
-        <button disabled>Siguiente</button>
       </div>
+
+      <table>
+
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Partido</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+            <th></th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let c of obtenerCandidatosPorCargo(cargo)">
+
+            <td>
+              <div
+                class="user-cell clickable"
+                (click)="ver(c)">
+
+                <div class="avatar">
+                  <img
+                    [src]="c.fotoUrl"
+                    alt="Foto"
+                    (error)="$any($event.target).src='https://api.dicebear.com/7.x/lorelei/svg?seed='+c.nombre">
+                </div>
+
+                <span>{{ c.nombre }}</span>
+
+              </div>
+            </td>
+
+            <td>
+              <div
+                class="party-badge-wrapper"
+                [style.background-color]="obtenerEstiloPartido(c.partido).fondo"
+                [style.color]="obtenerEstiloPartido(c.partido).texto">
+
+                <span>{{ c.iconoPartido }}</span>
+                <span class="party-name">{{ c.partido }}</span>
+
+              </div>
+            </td>
+
+            <td>
+              <span
+                class="status"
+                [ngClass]="c.estado.toLowerCase()">
+                ● {{ c.estado }}
+              </span>
+            </td>
+
+            <td>
+
+              <div class="actions">
+
+                <button
+                  class="btn-view"
+                  (click)="ver(c)">
+                  👁 Ver
+                </button>
+
+                <button
+                  class="btn-edit"
+                  (click)="editar(c)">
+                  ✏️ Editar
+                </button>
+
+                <button
+                  class="btn-delete"
+                  (click)="eliminar(c.id)">
+                  🗑 Eliminar
+                </button>
+
+              </div>
+
+            </td>
+
+            <td class="more">⋮</td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
     </div>
+
+  </ng-container>
+
+  <div
+    class="table-card"
+    style="margin-top:24px"
+    *ngIf="candidatos.length===0">
+
+    <div class="empty-state">
+
+      <h3>No hay candidatos registrados en el sistema</h3>
+
+      <p>
+        Escribe un nombre, partido y cargo
+        para añadir el primero.
+      </p>
+
+    </div>
+
   </div>
 
 </div>
+
+<div
+  class="modal-overlay"
+  *ngIf="seleccionado"
+  (click)="cerrarModal()">
+
+  <div
+    class="modal-content"
+    (click)="$event.stopPropagation()">
+
+    <button
+      class="modal-close"
+      (click)="cerrarModal()">
+      ×
+    </button>
+
+    <div class="modal-body">
+
+      <div class="profile-avatar-large">
+
+        <img
+          [src]="seleccionado.fotoUrl"
+          alt="Rostro"
+          (error)="$any($event.target).src='https://api.dicebear.com/7.x/lorelei/svg?seed='+seleccionado.nombre">
+
+      </div>
+
+      <h2>{{ seleccionado.nombre }}</h2>
+
+      <div class="profile-details">
+
+        <div class="detail-item">
+
+          <span class="detail-label">
+            Partido Político
+          </span>
+
+          <span class="detail-value">
+
+            <span
+              class="party-badge-wrapper"
+              [style.background-color]="obtenerEstiloPartido(seleccionado.partido).fondo"
+              [style.color]="obtenerEstiloPartido(seleccionado.partido).texto">
+
+              {{ seleccionado.iconoPartido }}
+              {{ seleccionado.partido }}
+
+            </span>
+
+          </span>
+
+        </div>
+
+        <div class="detail-item">
+
+          <span class="detail-label">
+            Cargo de Postulación
+          </span>
+
+          <span
+            class="detail-value"
+            style="font-weight:bold;color:#2563eb">
+
+            {{ seleccionado.eleccion }}
+
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+
+      <button
+        class="btn-cancel"
+        (click)="cerrarModal()">
+
+        Cerrar Vista
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+```

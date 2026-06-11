@@ -8,27 +8,21 @@
   <div class="stats-grid">
 
     <div class="stat-card blue">
-
       <div class="stat-icon">👥</div>
-
       <div>
         <span>Total votantes</span>
         <h2>{{ votantes.length }}</h2>
         <small>Votantes registrados en el sistema</small>
       </div>
-
     </div>
 
     <div class="stat-card green">
-
       <div class="stat-icon">🛡️</div>
-
       <div>
         <span>Ya votaron</span>
         <h2>{{ contarVotaron() }}</h2>
         <small>Votantes que ya emitieron su voto</small>
       </div>
-
     </div>
 
   </div>
@@ -36,25 +30,20 @@
   <div class="upload-panel">
 
     <label class="upload-box">
-
       <input
         type="file"
         accept=".xlsx,.xls"
         (change)="cargarExcel($event)"
         hidden
       >
-
       <div class="upload-icon">☁️</div>
-
       <div>
         <strong>Seleccionar archivo</strong>
-
         <p>
           Arrastra y suelta tu archivo Excel
           o haz clic para buscar
         </p>
       </div>
-
     </label>
 
     <button
@@ -77,23 +66,19 @@
     </div>
 
     <div class="filters">
-
       <input
         type="text"
         placeholder="🔍 Buscar votante por nombre o DNI..."
         [(ngModel)]="busqueda"
       >
-
       <select>
         <option>Filtrar por estado</option>
       </select>
-
     </div>
 
     <table>
 
       <thead>
-
         <tr>
           <th>Nombre</th>
           <th>DNI</th>
@@ -101,103 +86,64 @@
           <th>Acciones</th>
           <th></th>
         </tr>
-
       </thead>
 
       <tbody>
-
         <tr *ngFor="let v of votantesFiltrados()">
 
           <td>
-
             <div class="user-cell">
-
+              
               <div class="avatar">
-                {{ obtenerIniciales(v.nombre) }}
+                <img 
+                  [src]="v.fotoUrl ? v.fotoUrl : 'assets/default-avatar.png'" 
+                  alt="Foto de {{ v.nombre }}"
+                  (error)="$any($event.target).src = 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + v.nombre"
+                >
               </div>
 
               <span>{{ v.nombre }}</span>
-
             </div>
-
           </td>
 
           <td>{{ v.dni }}</td>
 
           <td>
-
-            <span
-              [class]="v.yaVoto ? 'voto-si' : 'voto-no'"
-            >
+            <span [class]="v.yaVoto ? 'voto-si' : 'voto-no'">
               {{ v.yaVoto ? 'Sí' : 'No' }}
             </span>
-
           </td>
 
           <td>
-
             <div class="actions">
-
-              <button
-                class="btn-view"
-                (click)="ver(v)"
-              >
+              <button class="btn-view" (click)="ver(v)">
                 👁 Ver
               </button>
-
-              <button
-                class="btn-delete"
-                (click)="eliminar(v.id)"
-              >
+              <button class="btn-delete" (click)="eliminar(v.id)">
                 🗑 Eliminar
               </button>
-
             </div>
-
           </td>
 
           <td class="more">⋮</td>
 
         </tr>
-
       </tbody>
 
     </table>
 
     <div class="table-footer">
-
       <span>
-        Mostrando 1 a
-        {{ votantesFiltrados().length }}
-        de
-        {{ votantes.length }}
-        votantes
+        Mostrando 1 a {{ votantesFiltrados().length }} de {{ votantes.length }} votantes
       </span>
 
       <div class="pagination">
-
-        <button disabled>
-          Anterior
-        </button>
-
-        <button class="active">
-          1
-        </button>
-
-        <button>
-          2
-        </button>
-
-        <button>
-          3
-        </button>
-
-        <button>
-          Siguiente
-        </button>
-
+        <button disabled>Anterior</button>
+        <button class="active">1</button>
+        <button>2</button>
+        <button>3</button>
+        <button>Siguiente</button>
       </div>
-
     </div>
 
   </div>

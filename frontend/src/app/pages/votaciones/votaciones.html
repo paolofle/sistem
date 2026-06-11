@@ -2,11 +2,10 @@
 
   <div class="page-header">
     <h1>Gestión de Votaciones</h1>
-    <p>Crear, editar y administrar votaciones.</p>
+    <p>Crear, editar y administrar votaciones con escrutinio de candidatos en tiempo real.</p>
   </div>
 
   <div class="stats-grid">
-
     <div class="stat-card blue">
       <div class="stat-icon">📊</div>
       <div>
@@ -24,77 +23,74 @@
         <small>Votos en total</small>
       </div>
     </div>
-
   </div>
 
   <div class="form-card">
+    <div class="inputs-row">
+      <div class="field">
+        <label>Título de la Votación</label>
+        <input type="text" placeholder="Ej. Elecciones Presidenciales 2026" [(ngModel)]="formulario.titulo">
+      </div>
 
-    <div class="field">
-      <label>Título</label>
-      <input
-        type="text"
-        placeholder="Nombre de la votación"
-        [(ngModel)]="formulario.titulo"
-      >
+      <div class="field">
+        <label>Fecha inicio</label>
+        <input type="date" [(ngModel)]="formulario.fechaInicio">
+      </div>
+
+      <div class="field">
+        <label>Fecha fin</label>
+        <input type="date" [(ngModel)]="formulario.fechaFin">
+      </div>
+
+      <div class="field">
+        <label>Estado</label>
+        <select [(ngModel)]="formulario.estado">
+          <option>Activa</option>
+          <option>Pendiente</option>
+          <option>Finalizada</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Meta Votos Esperados</label>
+        <input type="number" placeholder="100" [(ngModel)]="formulario.votosEsperados">
+      </div>
     </div>
 
-    <div class="field">
-      <label>Fecha inicio</label>
-      <input
-        type="date"
-        [(ngModel)]="formulario.fechaInicio"
-      >
+    <div class="candidatos-picker-section">
+      <label class="section-title">Inscribir Candidatos en este Proceso</label>
+      <div class="candidatos-checkbox-grid" *ngIf="candidatosDisponibles.length > 0">
+        <div class="candidato-checkbox-card" *ngFor="let cand of candidatosDisponibles" [class.selected]="estaInscrito(cand.id)">
+          <input type="checkbox" [id]="'cand-' + cand.id" [checked]="estaInscrito(cand.id)" (change)="toggleCandidato(cand, $event)">
+          <!-- Solución al error de compilación usando attr.for -->
+          <label [attr.for]="'cand-' + cand.id">
+            <span class="c-name">{{ cand.nombre }}</span>
+            <span class="c-party">{{ cand.partido }}</span>
+          </label>
+        </div>
+      </div>
+      <p class="warning-text" *ngIf="candidatosDisponibles.length === 0">
+        ⚠️ No hay candidatos registrados en el sistema. Ve al módulo de Candidatos primero.
+      </p>
     </div>
 
-    <div class="field">
-      <label>Fecha fin</label>
-      <input
-        type="date"
-        [(ngModel)]="formulario.fechaFin"
-      >
+    <div class="form-buttons-row">
+      <button class="btn-primary" (click)="guardar()">
+        {{ editando ? 'Actualizar Votación' : '+ Registrar Votación' }}
+      </button>
+      <button class="btn-cancel" *ngIf="editando" (click)="limpiar()">
+        Cancelar
+      </button>
     </div>
-
-    <div class="field">
-      <label>Estado</label>
-      <select [(ngModel)]="formulario.estado">
-        <option>Activa</option>
-        <option>Pendiente</option>
-        <option>Finalizada</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label>Votos esperados</label>
-      <input
-        type="number"
-        placeholder="0"
-        [(ngModel)]="formulario.votos"
-      >
-    </div>
-
-    <button class="btn-primary" (click)="guardar()">
-      {{ editando ? 'Actualizar Votación' : '+ Nueva Votación' }}
-    </button>
-
-    <button class="btn-cancel" *ngIf="editando" (click)="limpiar()">
-      Cancelar
-    </button>
-
   </div>
 
   <div class="table-card">
-
     <div class="table-title">
       <h2>Votaciones Registradas</h2>
     </div>
 
     <div class="filters">
-      <input
-        type="text"
-        placeholder="🔍 Buscar votación..."
-        [(ngModel)]="busqueda"
-      >
-
+      <input type="text" placeholder="🔍 Buscar votación..." [(ngModel)]="busqueda">
       <select [(ngModel)]="filtroEstado">
         <option value="">Filtrar por estado</option>
         <option>Activa</option>
@@ -104,58 +100,119 @@
     </div>
 
     <table>
-
       <thead>
         <tr>
-          <th>Título</th>
-          <th>Inicio</th>
-          <th>Fin</th>
+          <th>Título del Proceso</th>
+          <th>Candidatos</th>
+          <th>Vigencia</th>
+          <th>Progreso de Participación</th>
           <th>Estado</th>
-          <th>Votos</th>
+          <th>Votos Reales</th>
           <th>Acciones</th>
         </tr>
       </thead>
-
       <tbody>
-
         <tr *ngFor="let v of votacionesFiltradas()">
-
-          <td>{{ v.titulo }}</td>
-          <td>{{ v.fechaInicio }}</td>
-          <td>{{ v.fechaFin }}</td>
-
+          <td class="bold-cell">{{ v.titulo }}</td>
+          <td>
+            <span class="cand-count-badge">
+              👥 {{ v.candidatosInscritos ? v.candidatosInscritos.length : 0 }} inscritos
+            </span>
+          </td>
+          <td class="date-cell">
+            <span>{{ v.fechaInicio }}</span> al <span>{{ v.fechaFin }}</span>
+          </td>
+          <td>
+            <div class="progress-container-table">
+              <div class="progress-bar-table" [style.width.%]="obtenerPorcentajeParticipacion(v)"></div>
+              <span class="progress-text-table">{{ obtenerPorcentajeParticipacion(v) }}%</span>
+            </div>
+          </td>
           <td>
             <span class="badge" [ngClass]="v.estado.toLowerCase()">
               {{ v.estado }}
             </span>
           </td>
-
-          <td>{{ v.votos }}</td>
-
+          <td class="bold-cell text-center">{{ obtenerVotosEmitidos(v) }} / <small>{{ v.votosEsperados }}</small></td>
           <td>
             <div class="actions">
-              <button class="btn-view" (click)="ver(v)">👁 Ver</button>
+              <button class="btn-view" (click)="ver(v)">👁 Escrutinio</button>
               <button class="btn-edit" (click)="editar(v)">✏️ Editar</button>
               <button class="btn-delete" (click)="eliminar(v.id)">🗑 Eliminar</button>
             </div>
           </td>
-
         </tr>
-
         <tr *ngIf="votacionesFiltradas().length === 0">
-          <td colspan="6">
+          <td colspan="7">
             <div class="empty-state">
               <div class="empty-icon">☑️</div>
-              <h3>No hay votaciones registradas</h3>
-              <p>Crea una nueva votación para comenzar.</p>
+              <h3>No hay procesos electorales registrados</h3>
+              <p>Configure los parámetros superiores para iniciar una votación.</p>
             </div>
           </td>
         </tr>
-
       </tbody>
-
     </table>
-
   </div>
+</div>
 
+<!-- MODAL DE DETALLE DE ESCRUTINIO -->
+<div class="modal-overlay" *ngIf="seleccionado" (click)="cerrarModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <button class="modal-close" (click)="cerrarModal()">×</button>
+    
+    <div class="modal-body">
+      <span class="modal-badge-status" [ngClass]="seleccionado.estado.toLowerCase()">{{ seleccionado.estado }}</span>
+      <h2>Resultados: {{ seleccionado.titulo }}</h2>
+      
+      <div class="winner-card">
+        <span class="winner-label">🏆 Candidato Liderando / Ganador</span>
+        <span class="winner-name">{{ obtenerGanador(seleccionado.candidatosInscritos) }}</span>
+      </div>
+
+      <div class="modal-votes-summary">
+        <div>
+          <span class="lbl">Escrutados</span>
+          <span class="val">{{ obtenerVotosEmitidos(seleccionado) }}</span>
+        </div>
+        <div>
+          <span class="lbl">Meta Esperada</span>
+          <span class="val">{{ seleccionado.votosEsperados }}</span>
+        </div>
+        <div>
+          <span class="lbl">Participación</span>
+          <span class="val">{{ obtenerPorcentajeParticipacion(seleccionado) }}%</span>
+        </div>
+      </div>
+
+      <div class="candidates-results-list">
+        <h3>Desglose de Votos por Candidato</h3>
+        
+        <div class="cand-result-row" *ngFor="let c of seleccionado.candidatosInscritos">
+          <div class="cand-meta">
+            <div class="cand-info">
+              <span class="n">{{ c.nombre }}</span>
+              <span class="p">{{ c.partido }}</span>
+            </div>
+            <div class="cand-v-metrics">
+              <span class="v-count">{{ c.votos }} votos</span>
+              <span class="v-pct">{{ obtenerPorcentajeCandidato(c.votos, seleccionado.candidatosInscritos) }}%</span>
+            </div>
+          </div>
+          
+          <div class="cand-progress-bg">
+            <div class="cand-progress-fill" [style.width.%]="obtenerPorcentajeCandidato(c.votos, seleccionado.candidatosInscritos)"></div>
+          </div>
+
+          <button class="btn-vote-trigger" *ngIf="seleccionado.estado === 'Activa'" (click)="registrarVotoSimulado(c.id)">
+            🗳️ Registrar Voto (Simulado)
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="cerrarModal()">Cerrar Panel</button>
+    </div>
+  </div>
 </div>

@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 @Injectable({
   providedIn: 'root'
 })
-export class Api {
+export class ApiService {
 
   private url = 'http://localhost:3000';
 

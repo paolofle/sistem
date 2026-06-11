@@ -202,24 +202,32 @@ td {
   padding: 13px 16px;
   border-bottom: 1px solid #e5e7eb;
   font-size: 13px;
+  vertical-align: middle; /* Centra verticalmente los elementos de la celda */
 }
 
 .user-cell {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
+/* ESTILOS ACTUALIZADOS PARA LA FOTO DE PERFIL */
 .avatar {
-  width: 30px;
-  height: 30px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: #dbeafe;
-  color: #2563eb;
-  display: grid;
-  place-items: center;
-  font-size: 11px;
-  font-weight: 800;
+  background: #e2e8f0;
+  overflow: hidden; /* Corta la imagen sobrante en las esquinas */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #cbd5e1;
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Mantiene la proporción de la cara sin achatarse */
 }
 
 .status {

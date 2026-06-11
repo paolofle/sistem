@@ -17,62 +17,48 @@ export class Votantes implements OnInit {
   seleccionado: any = null;
 
   ngOnInit() {
-
     const data = localStorage.getItem('votantes');
-
     if (data) {
       this.votantes = JSON.parse(data);
     }
   }
 
   cargarExcel(event: any) {
-
     const archivo = event.target.files[0];
-
     if (!archivo) return;
 
     const lector = new FileReader();
 
     lector.onload = (e: any) => {
-
       const data = new Uint8Array(e.target.result);
-
       const workbook = XLSX.read(data, {
         type: 'array'
       });
 
-      const hoja =
-        workbook.Sheets[workbook.SheetNames[0]];
-
-      const datos: any[] =
-        XLSX.utils.sheet_to_json(hoja);
+      const hoja = workbook.Sheets[workbook.SheetNames[0]];
+      const datos: any[] = XLSX.utils.sheet_to_json(hoja);
 
       const nuevosVotantes = datos.map(
-        (fila: any, index: number) => ({
+        (fila: any, index: number) => {
+          const nombreVotante = fila.nombre || fila.Nombre || '';
+          
+          // Capturamos la foto si viene del Excel, si no, creamos un avatar automático con su nombre
+          const fotoVotante = fila.foto || fila.Foto || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(nombreVotante)}`;
 
-          id: Date.now() + index,
-
-          nombre:
-            fila.nombre ||
-            fila.Nombre ||
-            '',
-
-          dni:
-            fila.dni ||
-            fila.DNI ||
-            '',
-
-          estado: 'Activo',
-
-          yaVoto: false
-        })
+          return {
+            id: Date.now() + index,
+            nombre: nombreVotante,
+            dni: fila.dni || fila.DNI || '',
+            fotoUrl: fotoVotante, // <--- Aquí guardamos la ruta de la cara
+            estado: 'Activo',
+            yaVoto: false
+          };
+        }
       );
 
       this.votantes = nuevosVotantes;
-
       this.guardarLocalStorage();
-
-      alert('Votantes cargados correctamente');
+      alert('Votantes cargados correctamente con sus perfiles');
     };
 
     lector.readAsArrayBuffer(archivo);
@@ -83,48 +69,35 @@ export class Votantes implements OnInit {
   }
 
   eliminar(id: number) {
-
     if (
       confirm(
         '¿Seguro que deseas eliminar este votante definitivamente?'
       )
     ) {
-
-      this.votantes =
-        this.votantes.filter(v => v.id !== id);
-
+      this.votantes = this.votantes.filter(v => v.id !== id);
       this.guardarLocalStorage();
-
       this.seleccionado = null;
     }
   }
 
   eliminarTodos() {
-
     if (
       confirm(
         '¿Seguro que deseas eliminar todos los votantes?'
       )
     ) {
-
       this.votantes = [];
-
       localStorage.removeItem('votantes');
-
       this.seleccionado = null;
     }
   }
 
   votantesFiltrados() {
-
     return this.votantes.filter(v =>
-
       v.nombre
         .toLowerCase()
         .includes(this.busqueda.toLowerCase())
-
       ||
-
       v.dni
         .toString()
         .includes(this.busqueda)
@@ -132,14 +105,12 @@ export class Votantes implements OnInit {
   }
 
   contarVotaron() {
-
     return this.votantes.filter(
       v => v.yaVoto === true
     ).length;
   }
 
   guardarLocalStorage() {
-
     localStorage.setItem(
       'votantes',
       JSON.stringify(this.votantes)
@@ -147,7 +118,6 @@ export class Votantes implements OnInit {
   }
 
   obtenerIniciales(nombre: string) {
-
     return nombre
       .split(' ')
       .map(p => p[0])

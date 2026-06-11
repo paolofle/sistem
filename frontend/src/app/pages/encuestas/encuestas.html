@@ -2,7 +2,7 @@
 
   <div class="page-header">
     <h1>Gestión de Encuestas</h1>
-    <p>Crear, editar, ver y eliminar encuestas.</p>
+    <p>Crear, editar, ver y eliminar encuestas con opciones dinámicas de respuesta.</p>
   </div>
 
   <div class="stats-grid">
@@ -34,48 +34,102 @@
     </div>
   </div>
 
+  <!-- Formulario de creación y edición extendido -->
   <div class="form-card">
-    <div class="field">
-      <label>Pregunta</label>
-      <input type="text" placeholder="Escribe la pregunta de la encuesta" [(ngModel)]="formulario.pregunta">
+    <div class="form-fields-wrapper">
+      <div class="field">
+        <label>Pregunta Principal</label>
+        <input type="text" placeholder="Escribe la pregunta de la encuesta..." [(ngModel)]="formulario.pregunta">
+      </div>
+
+      <div class="field">
+        <label>Fecha inicio</label>
+        <input type="date" [(ngModel)]="formulario.fechaInicio">
+      </div>
+
+      <div class="field">
+        <label>Fecha fin</label>
+        <input type="date" [(ngModel)]="formulario.fechaFin">
+      </div>
+
+      <div class="field">
+        <label>Estado</label>
+        <select [(ngModel)]="formulario.estado">
+          <option>Activa</option>
+          <option>Pendiente</option>
+          <option>Finalizada</option>
+        </select>
+      </div>
     </div>
 
-    <div class="field">
-      <label>Fecha inicio</label>
-      <input type="date" [(ngModel)]="formulario.fechaInicio">
+    <!-- Gestión dinámica de opciones de respuesta -->
+    <div class="options-management-section">
+      <label class="section-label">Opciones de Respuesta (Mínimo 2)</label>
+      <div class="option-input-group">
+        <input type="text" placeholder="Escribe una opción (Ej. Candidato Juan o Sí)" [(ngModel)]="nuevaOpcionTexto" (keyup.enter)="agregarOpcion()">
+        <button type="button" class="btn-add-option" (click)="agregarOpcion()">+ Añadir</button>
+      </div>
+
+      <div class="options-badges-container" *ngIf="formulario.opciones.length > 0">
+        <div class="option-badge" *ngFor="let opc of formulario.opciones; let i = index">
+          <span>{{ opc.texto }}</span>
+          <button class="btn-remove-badge" (click)="eliminarOpcion(i)">×</button>
+        </div>
+      </div>
+      <p class="no-options-warning" *ngIf="formulario.opciones.length === 0">
+        ⚠️ No has añadido opciones aún. Agrega respuestas para que la encuesta sea válida.
+      </p>
     </div>
 
-    <div class="field">
-      <label>Fecha fin</label>
-      <input type="date" [(ngModel)]="formulario.fechaFin">
+    <div class="form-actions-row">
+      <button class="btn-primary" (click)="guardar()">
+        {{ editando ? 'Actualizar Encuesta' : '+ Registrar Encuesta' }}
+      </button>
+      <button class="btn-cancel" *ngIf="editando" (click)="limpiar()">
+        Cancelar
+      </button>
     </div>
-
-    <div class="field">
-      <label>Estado</label>
-      <select [(ngModel)]="formulario.estado">
-        <option>Activa</option>
-        <option>Pendiente</option>
-        <option>Finalizada</option>
-      </select>
-    </div>
-
-    <button class="btn-primary" (click)="guardar()">
-      {{ editando ? 'Actualizar Encuesta' : '+ Nueva Encuesta' }}
-    </button>
-
-    <button class="btn-cancel" *ngIf="editando" (click)="limpiar()">
-      Cancelar
-    </button>
   </div>
 
-  <div class="detail-card" *ngIf="seleccionado">
-    <h2>Detalle de encuesta</h2>
-    <p><strong>Pregunta:</strong> {{ seleccionado.pregunta }}</p>
-    <p><strong>Inicio:</strong> {{ seleccionado.fechaInicio }}</p>
-    <p><strong>Fin:</strong> {{ seleccionado.fechaFin }}</p>
-    <p><strong>Estado:</strong> {{ seleccionado.estado }}</p>
+  <!-- Panel de Detalles y Estadísticas Dinámicas -->
+  <div class="detail-card animate-fade" *ngIf="seleccionado">
+    <div class="detail-header">
+      <div>
+        <h2>Visualización y Resultados</h2>
+        <span class="badge" [ngClass]="seleccionado.estado.toLowerCase()">{{ seleccionado.estado }}</span>
+      </div>
+      <button class="btn-close-detail" (click)="seleccionado = null">×</button>
+    </div>
+
+    <div class="detail-info-grid">
+      <p><strong>Pregunta:</strong> {{ seleccionado.pregunta }}</p>
+      <p><strong>Votos Totales:</strong> {{ obtenerTotalVotos(seleccionado.opciones) }} votos</p>
+      <p><strong>Vigencia:</strong> Del {{ seleccionado.fechaInicio }} al {{ seleccionado.fechaFin }}</p>
+    </div>
+
+    <div class="results-chart-section">
+      <h3>Distribución de Votos</h3>
+      
+      <div class="chart-bar-item" *ngFor="let opc of seleccionado.opciones">
+        <div class="bar-info">
+          <span class="opc-text">{{ opc.texto }}</span>
+          <div class="opc-numeric">
+            <span class="votos-count">{{ opc.votos }} votos</span>
+            <span class="percentage-text">{{ obtenerPorcentaje(opc.votos, seleccionado.opciones) }}%</span>
+          </div>
+        </div>
+        <div class="bar-background">
+          <div class="bar-fill" [style.width.%]="obtenerPorcentaje(opc.votos, seleccionado.opciones)"></div>
+        </div>
+        <!-- Botón para probar la reactividad y simular votaciones -->
+        <button class="btn-simulate-vote" *ngIf="seleccionado.estado === 'Activa'" (click)="simularVoto(opc.id)">
+          ⚡ Simular Voto
+        </button>
+      </div>
+    </div>
   </div>
 
+  <!-- Tabla de registros -->
   <div class="table-card">
     <h2>Encuestas Registradas</h2>
 
@@ -94,6 +148,7 @@
       <thead>
         <tr>
           <th>Pregunta</th>
+          <th>Opciones</th>
           <th>Inicio</th>
           <th>Fin</th>
           <th>Estado</th>
@@ -103,7 +158,12 @@
 
       <tbody>
         <tr *ngFor="let e of encuestasFiltradas()">
-          <td>{{ e.pregunta }}</td>
+          <td class="bold-text">{{ e.pregunta }}</td>
+          <td>
+            <span class="options-count-badge">
+              📋 {{ e.opciones ? e.opciones.length : 0 }} opciones
+            </span>
+          </td>
           <td>{{ e.fechaInicio }}</td>
           <td>{{ e.fechaFin }}</td>
           <td>
@@ -113,7 +173,7 @@
           </td>
           <td>
             <div class="actions">
-              <button class="btn-view" (click)="ver(e)">👁 Ver</button>
+              <button class="btn-view" (click)="ver(e)">👁 Resultados</button>
               <button class="btn-edit" (click)="editar(e)">✏️ Editar</button>
               <button class="btn-delete" (click)="eliminar(e.id)">🗑 Eliminar</button>
             </div>
@@ -121,7 +181,7 @@
         </tr>
 
         <tr *ngIf="encuestasFiltradas().length === 0">
-          <td colspan="5">
+          <td colspan="6">
             <div class="empty-state">
               <div class="empty-icon">📋</div>
               <h3>No hay encuestas registradas</h3>

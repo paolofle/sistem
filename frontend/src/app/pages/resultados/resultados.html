@@ -1,7 +1,7 @@
 <div class="resultados-page">
 
   <h1>Resultados de Votación</h1>
-  <p>Resumen general de votos registrados.</p>
+  <p>Resumen general de votos registrados en el sistema.</p>
 
   <div class="stats-grid">
 
@@ -31,7 +31,6 @@
 
     <div class="table-header">
       <h2>Resultados por candidato</h2>
-
       <button class="delete" (click)="limpiarResultados()">
         🗑 Limpiar resultados
       </button>
@@ -49,13 +48,14 @@
 
       <tbody>
         <tr *ngFor="let r of resultados">
-          <td>{{ r.nombre }}</td>
+          <td class="bold-cell">{{ r.nombre }}</td>
           <td>{{ r.partido }}</td>
-          <td>{{ r.votos }}</td>
+          <td class="bold-cell">{{ r.votos }}</td>
           <td>
             <div class="barra">
-              <div class="progreso" [style.width.%]="porcentaje(r.votos)">
-                {{ porcentaje(r.votos) }}%
+              <div class="progreso" [style.width.%]="porcentaje(r.votos)" [class.no-votos]="porcentaje(r.votos) === 0">
+                <span *ngIf="porcentaje(r.votos) > 0">{{ porcentaje(r.votos) }}%</span>
+                <span *ngIf="porcentaje(r.votos) === 0" class="txt-vacio">0%</span>
               </div>
             </div>
           </td>
@@ -64,7 +64,7 @@
         <tr *ngIf="resultados.length === 0">
           <td colspan="4">
             <div class="empty">
-              No hay votos registrados todavía.
+              ⚠️ No hay votos ni candidatos registrados todavía en el escrutinio.
             </div>
           </td>
         </tr>

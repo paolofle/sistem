@@ -18,8 +18,10 @@ export class Candidatos implements OnInit {
   formulario: any = {
     nombre: '',
     partido: '',
-    eleccion: '',
-    estado: 'Activo'
+    eleccion: '', 
+    estado: 'Activo',
+    fotoUrl: '',
+    iconoPartido: ''
   };
 
   editando = false;
@@ -28,7 +30,6 @@ export class Candidatos implements OnInit {
 
   ngOnInit() {
     const data = localStorage.getItem('candidatos');
-
     if (data) {
       this.candidatos = JSON.parse(data);
     } else {
@@ -43,11 +44,24 @@ export class Candidatos implements OnInit {
       return;
     }
 
+    // Normalizar espacios en el cargo escrito
+    this.formulario.eleccion = this.formulario.eleccion.trim();
+
+    if (!this.formulario.fotoUrl) {
+      this.formulario.fotoUrl = `https://api.dicebear.com/7.x/lorelei/svg?seed=${encodeURIComponent(this.formulario.nombre)}`;
+    }
+
+    // Auto-asignación de iconos según el texto del partido
+    const pLow = this.formulario.partido.toLowerCase();
+    if (pLow.includes('azul')) this.formulario.iconoPartido = '🔷';
+    else if (pLow.includes('rojo')) this.formulario.iconoPartido = '🔴';
+    else if (pLow.includes('verde')) this.formulario.iconoPartido = '🌿';
+    else if (pLow.includes('amarillo')) this.formulario.iconoPartido = '☀️';
+    else this.formulario.iconoPartido = '🚩';
+
     if (this.editando && this.idEditando !== null) {
       this.candidatos = this.candidatos.map(c =>
-        c.id === this.idEditando
-          ? { ...this.formulario, id: this.idEditando }
-          : c
+        c.id === this.idEditando ? { ...this.formulario, id: this.idEditando } : c
       );
     } else {
       this.candidatos.push({
@@ -61,9 +75,11 @@ export class Candidatos implements OnInit {
   }
 
   ver(item: any) {
-    alert(
-      `Candidato: ${item.nombre}\nPartido: ${item.partido}\nElección: ${item.eleccion}\nEstado: ${item.estado}`
-    );
+    this.seleccionado = item;
+  }
+
+  cerrarModal() {
+    this.seleccionado = null;
   }
 
   editar(item: any) {
@@ -80,31 +96,54 @@ export class Candidatos implements OnInit {
     }
   }
 
-  candidatosFiltrados() {
+  // Genera la lista de cargos únicos basados en lo que el usuario ha escrito
+  obtenerCargosExistentes(): string[] {
+    const cargos = this.candidatos.map(c => c.eleccion);
+    // Elimina duplicados ignorando mayúsculas/minúsculas y filtra vacíos
+    const cargosUnicos = Array.from(new Set(cargos.map(cargo => cargo.toLowerCase())))
+      .map(cargoMin => {
+        const encontrado = this.candidatos.find(c => c.eleccion.toLowerCase() === cargoMin);
+        return encontrado ? encontrado.eleccion : '';
+      })
+      .filter(cargo => cargo !== '');
+    
+    return cargosUnicos.sort();
+  }
+
+  // Agrupa y filtra los candidatos pertenecientes a un cargo específico
+  obtenerCandidatosPorCargo(cargo: string) {
     return this.candidatos.filter(c => {
-      const texto = `${c.nombre} ${c.partido} ${c.eleccion}`.toLowerCase();
-
+      const coincideCargo = c.eleccion.toLowerCase() === cargo.toLowerCase();
+      const texto = `${c.nombre} ${c.partido}`.toLowerCase();
       const coincideTexto = texto.includes(this.busqueda.toLowerCase());
+      const coincideEstado = this.filtroEstado ? c.estado === this.filtroEstado : true;
 
-      const coincideEstado = this.filtroEstado
-        ? c.estado === this.filtroEstado
-        : true;
-
-      return coincideTexto && coincideEstado;
+      return coincideCargo && coincideTexto && coincideEstado;
     });
+  }
+
+  // Estilos de color para las cabeceras de los diferentes cargos
+  obtenerColorCabeceraCargo(cargo: string): string {
+    const c = cargo.toLowerCase();
+    if (c.includes('presidente')) return '#1e293b'; // Ch-blue oscuro
+    if (c.includes('tesorero')) return '#475569';   // Ch-purple pizarra
+    if (c.includes('secretario')) return '#0f766e'; // Teal oscuro
+    if (c.includes('vocal')) return '#b45309';      // Ámbar oscuro
+    return '#334155';                               // Gris por defecto para cargos nuevos
+  }
+
+  obtenerEstiloPartido(partido: string): { fondo: string, texto: string } {
+    if (!partido) return { fondo: '#f1f5f9', texto: '#334155' };
+    const p = partido.toLowerCase();
+    if (p.includes('azul')) return { fondo: '#dbeafe', texto: '#1e40af' };
+    if (p.includes('rojo')) return { fondo: '#fee2e2', texto: '#991b1b' };
+    if (p.includes('verde')) return { fondo: '#dcfce7', texto: '#166534' };
+    if (p.includes('amarillo')) return { fondo: '#fef9c3', texto: '#854d0e' };
+    return { fondo: '#f1f5f9', texto: '#334155' };
   }
 
   contarEstado(estado: string) {
     return this.candidatos.filter(c => c.estado === estado).length;
-  }
-
-  obtenerIniciales(nombre: string) {
-    return nombre
-      .split(' ')
-      .map(p => p[0])
-      .join('')
-      .substring(0, 2)
-      .toUpperCase();
   }
 
   guardarLocalStorage() {
@@ -115,10 +154,11 @@ export class Candidatos implements OnInit {
     this.formulario = {
       nombre: '',
       partido: '',
-      eleccion: '',
-      estado: 'Activo'
+      eleccion: '', 
+      estado: 'Activo',
+      fotoUrl: '',
+      iconoPartido: ''
     };
-
     this.editando = false;
     this.idEditando = null;
     this.seleccionado = null;

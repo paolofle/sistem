@@ -33,25 +33,17 @@ p {
 }
 
 .stat-card h2 {
-  font-size: 30px;
+  font-size: 26px;
   margin-top: 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.blue {
-  border-left: 5px solid #2563eb;
-}
-
-.green {
-  border-left: 5px solid #16a34a;
-}
-
-.purple {
-  border-left: 5px solid #7c3aed;
-}
-
-.orange {
-  border-left: 5px solid #f59e0b;
-}
+.blue { border-left: 5px solid #2563eb; }
+.green { border-left: 5px solid #16a34a; }
+.purple { border-left: 5px solid #7c3aed; }
+.orange { border-left: 5px solid #f59e0b; }
 
 .table-card {
   background: white;
@@ -63,6 +55,7 @@ p {
 .table-header {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   margin-bottom: 15px;
 }
 
@@ -73,6 +66,12 @@ p {
   padding: 10px 14px;
   border-radius: 8px;
   cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s;
+}
+
+.delete:hover {
+  background: #b91c1c;
 }
 
 table {
@@ -92,6 +91,11 @@ td {
   border-bottom: 1px solid #e5e7eb;
 }
 
+.bold-cell {
+  font-weight: bold;
+  color: #1e293b;
+}
+
 .barra {
   width: 100%;
   background: #e5e7eb;
@@ -106,10 +110,25 @@ td {
   border-radius: 20px;
   text-align: center;
   font-size: 12px;
+  transition: width 0.4s ease-in-out;
+  min-height: 14px;
+}
+
+/* Manejo elegante del contenedor visual cuando está al 0% */
+.progreso.no-votos {
+  width: 100% !important;
+  background: #f1f5f9;
+  padding: 4px;
+}
+
+.txt-vacio {
+  color: #94a3b8;
+  font-weight: bold;
 }
 
 .empty {
   text-align: center;
   padding: 40px;
   color: #64748b;
+  font-size: 14px;
 }
